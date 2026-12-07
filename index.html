@@ -3,22 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lokalizacja Maszyn - Online</title>
+    <title>Lokalizacja Maszyn</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; margin: 0; padding: 15px; color: #1e293b; }
-        .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .container { max-width: 950px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         h1 { margin: 0; font-size: 22px; color: #0f172a; }
-        .status-badge { font-size: 13px; background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 20px; font-weight: 600; }
+        .status-badge { font-size: 13px; background: #dcfce7; color: #166534; padding: 5px 12px; border-radius: 20px; font-weight: 600; }
 
         /* Formularz dodawania */
         .add-box { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
         .add-box h2 { font-size: 15px; margin: 0 0 10px 0; color: #334155; }
         .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
         input[type="text"], select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
-        .form-row input[type="text"] { flex: 1; min-width: 140px; }
+        .form-row input[type="text"] { flex: 2; min-width: 200px; }
+        .form-row select { flex: 1; min-width: 180px; }
 
-        button { padding: 10px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button { padding: 10px 15px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
         .btn-add { background-color: #16a34a; color: white; }
         .btn-add:hover { background-color: #15803d; }
         .btn-move { background-color: #2563eb; color: white; padding: 8px 12px; }
@@ -35,28 +36,36 @@
 
         /* Tabela */
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
         th { background-color: #f8fafc; font-weight: 600; color: #475569; font-size: 14px; }
-        .loc-badge { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; font-weight: 600; font-size: 14px; }
-        .meta { font-size: 13px; color: #64748b; }
+        .machine-name { font-size: 16px; font-weight: 600; color: #0f172a; }
+        .loc-badge { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .meta { font-size: 12px; color: #64748b; margin-top: 4px; }
         .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        /* Okna Modalne (Zmiana lokalizacji i Historia) */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
-        .modal-content { background: #fff; padding: 25px; border-radius: 10px; max-width: 500px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-        .modal-header h3 { margin: 0; font-size: 18px; }
-        .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b; padding: 0; }
-        .modal-body label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #334155; }
-        .modal-body input, .modal-body select { width: 100%; box-sizing: border-box; margin-bottom: 15px; }
-        .history-list { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
-        .history-list li { padding: 10px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        /* Rozwijany wiersz z historią */
+        .history-row { display: none; background-color: #f8fafc; }
+        .history-row.open { display: table-row; }
+        .history-box { padding: 12px 15px; border-left: 4px solid #3b82f6; margin: 5px 0; background: #fff; border-radius: 0 6px 6px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .history-title { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .history-list { list-style: none; padding: 0; margin: 0; }
+        .history-list li { padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .history-list li:last-child { border-bottom: none; }
 
-        @media (max-width: 700px) {
+        /* Okno Modalne (Zmiana lokalizacji) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); align-items: center; justify-content: center; padding: 15px; box-sizing: border-box; }
+        .modal-content { background: #fff; padding: 25px; border-radius: 10px; max-width: 450px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        .modal-header h3 { margin: 0; font-size: 18px; }
+        .close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b; padding: 0; }
+        .modal-body label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+        .modal-body input, .modal-body select { width: 100%; box-sizing: border-box; margin-bottom: 15px; }
+
+        @media (max-width: 650px) {
             table, thead, tbody, th, td, tr { display: block; }
             thead { display: none; }
-            tr { margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+            tr.main-row { margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+            tr.history-row.open { display: block; border: 1px solid #cbd5e1; border-top: none; border-radius: 0 0 8px 8px; padding: 10px; margin-top: -5px; }
             td { border: none; padding: 5px 0; }
         }
     </style>
@@ -65,43 +74,39 @@
 
 <div class="container">
     <div class="header">
-        <h1>🏭 Lokalizacja Maszyn (Online)</h1>
-        <span class="status-badge" id="syncStatus">🟢 Połączono z serwerem</span>
+        <h1>🏭 Lokalizacja Maszyn</h1>
+        <span class="status-badge" id="syncStatus">🟢 Online</span>
     </div>
 
-    <!-- DODAWANIE NOWEJ MASZYNY -->
+    <!-- DODAWANIE NOWEJ MASZYNY (Tylko Nazwa i Lokalizacja) -->
     <div class="add-box">
         <h2>➕ Dodaj nową maszynę</h2>
         <div class="form-row">
-            <input type="text" id="newId" placeholder="ID (np. M-12)">
-            <input type="text" id="newName" placeholder="Nazwa maszyny">
+            <input type="text" id="newName" placeholder="Wpisz nazwę maszyny (np. Tokarka CNC)...">
             <select id="newLocation"></select>
-            <input type="text" id="newBy" placeholder="Kto dodaje (Imię i nazwisko)">
-            <button class="btn-add" onclick="addMachine()">Dodaj</button>
+            <button class="btn-add" onclick="addMachine()">Dodaj maszynę</button>
         </div>
     </div>
 
     <!-- WYSZUKIWARKA I FILTR -->
     <div class="controls">
-        <input type="text" id="searchInput" placeholder="🔍 Szukaj po ID lub nazwie maszyny..." onkeyup="renderTable()">
+        <input type="text" id="searchInput" placeholder="🔍 Szukaj maszyny..." onkeyup="renderTable()">
         <select id="filterLoc" onchange="renderTable()">
             <option value="ALL">Wszystkie lokalizacje</option>
         </select>
     </div>
 
-    <!-- LISTA MASZYN -->
+    <!-- TABELA MASZYN -->
     <table>
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Nazwa maszyny</th>
-                <th>Obecna lokalizacja</th>
-                <th>Ostatnia zmiana</th>
-                <th>Akcje</th>
+                <th style="width: 38%;">Nazwa maszyny</th>
+                <th style="width: 34%;">Lokalizacja</th>
+                <th style="width: 28%;">Akcje</th>
             </tr>
         </thead>
         <tbody id="machineTable">
-            <tr><td colspan="5" style="text-align:center;">Ładowanie danych z serwera...</td></tr>
+            <tr><td colspan="3" style="text-align:center;">Ładowanie danych z serwera...</td></tr>
         </tbody>
     </table>
 </div>
@@ -111,36 +116,23 @@
     <div class="modal-content">
         <div class="modal-header">
             <h3 id="moveModalTitle">Zmiana lokalizacji</h3>
-            <button class="close-btn" onclick="closeModal('moveModal')">&times;</button>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
         </div>
         <div class="modal-body">
-            <input type="hidden" id="moveMachineId">
-            <label>Wybierz nową lokalizację:</label>
+            <input type="hidden" id="moveMachineUid">
+            <label>Nowa lokalizacja:</label>
             <select id="moveNewLoc"></select>
             
             <label>Kto zmienia lokalizację? (wymagane):</label>
             <input type="text" id="moveBy" placeholder="Wpisz swoje imię i nazwisko...">
             
-            <button class="btn-move" style="width: 100%; padding: 12px;" onclick="confirmMove()">Zapisz nową lokalizację</button>
-        </div>
-    </div>
-</div>
-
-<!-- OKNO HISTORII MASZYNY -->
-<div id="historyModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="historyModalTitle">Historia lokalizacji</h3>
-            <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
-        </div>
-        <div class="modal-body">
-            <ul class="history-list" id="historyList"></ul>
+            <button class="btn-move" style="width: 100%; padding: 12px;" onclick="confirmMove()">Zapisz zmianę</button>
         </div>
     </div>
 </div>
 
 <script>
-    // LISTA LOKALIZACJI W FIRMIE (edytuj według potrzeb)
+    // LISTA DOSTĘPNYCH LOKALIZACJI W FIRMIE (możesz tu dopisać swoje hale)
     const LOCATIONS = [
         "Hala A - Obróbka",
         "Hala B - Montaż",
@@ -151,8 +143,8 @@
     ];
 
     let machines = [];
+    let openHistories = new Set(); // Zapamiętuje, które listy historii są aktualnie rozwinięte
 
-    // Wypełnienie list rozwijanych
     function initDropdowns() {
         const selects = ['filterLoc', 'newLocation', 'moveNewLoc'];
         selects.forEach(selectId => {
@@ -165,29 +157,27 @@
             });
         });
 
-        // Podpowiadanie ostatnio wpisanego nazwiska na tym urządzeniu dla wygody pracownika
         const savedUser = localStorage.getItem('ostatni_pracownik');
         if (savedUser) {
-            document.getElementById('newBy').value = savedUser;
             document.getElementById('moveBy').value = savedUser;
         }
     }
 
-    // Pobranie danych z serwera (api.php)
     async function loadData() {
         try {
             const res = await fetch('api.php?t=' + Date.now());
             machines = await res.json();
             renderTable();
             document.getElementById('syncStatus').innerHTML = "🟢 Zsynchronizowano";
+            document.getElementById('syncStatus').style.background = "#dcfce7";
+            document.getElementById('syncStatus').style.color = "#166534";
         } catch (err) {
-            document.getElementById('syncStatus').innerHTML = "🔴 Błąd połączenia z serwerem";
+            document.getElementById('syncStatus').innerHTML = "🔴 Błąd połączenia";
             document.getElementById('syncStatus').style.background = "#fee2e2";
             document.getElementById('syncStatus').style.color = "#dc2626";
         }
     }
 
-    // Wysłanie zaktualizowanych danych na serwer
     async function saveData() {
         document.getElementById('syncStatus').innerHTML = "🟡 Zapisywanie...";
         try {
@@ -198,7 +188,7 @@
             });
             await loadData();
         } catch (err) {
-            alert("Nie udało się zapisać zmian na serwerze!");
+            alert("Błąd zapisu na serwerze!");
         }
     }
 
@@ -207,11 +197,8 @@
         return now.toLocaleDateString('pl-PL') + ' ' + now.toLocaleTimeString('pl-PL', {hour: '2-digit', minute:'2-digit'});
     }
 
-    // Dodawanie maszyny
+    // Dodawanie nowej maszyny (tylko Nazwa i Lokalizacja)
     async function addMachine() {
-        const id = document.getElementById('newId').value.trim();
         const name = document.getElementById('newName').value.trim();
         const location = document.getElementById('newLocation').value;
-        const by = document.getElementById('newBy').value.trim();
 
-        if (!id || !name || !by) {
